@@ -41,6 +41,7 @@ function ComparePanel({ open, onClose, myStatuses, nameMap }) {
 
   const handleCompare = () => {
     setError(null)
+    setResult(null)
     try {
       const raw = url.trim()
       // Extract the hash fragment from the URL (or treat raw as hash directly)
@@ -51,8 +52,11 @@ function ComparePanel({ open, onClose, myStatuses, nameMap }) {
 
       const partnerCats = catMap(shared.s)
 
-      const myVisited    = new Set(Object.keys(myStatuses))
-      const theirVisited = new Set(Object.keys(partnerCats))
+      // A mark may also mean Wishlist or an arbitrary custom category.
+      // Compare only the explicit Visited category, in either share format.
+      const visitedIds = (cats) => Object.keys(cats).filter((id) => cats[id] === 'visited')
+      const myVisited    = new Set(visitedIds(myStatuses))
+      const theirVisited = new Set(visitedIds(partnerCats))
 
       const both         = [...myVisited].filter((id) => theirVisited.has(id)).sort(byName(nameMap))
       const onlyMe       = [...myVisited].filter((id) => !theirVisited.has(id)).sort(byName(nameMap))
